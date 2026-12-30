@@ -1,13 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>AI Interview App</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <h1>Welcome to AI Interview App</h1>
-    <p>Practice your interviews with AI.</p>
+from fastapi import FastAPI
+from pydantic import BaseModel
+from backend.interview import generate_question
+from backend.evaluation import evaluate_answer
 
-    <script src="script.js"></script>
-</body>
-</html>
+app = FastAPI(title="AI Interview App")
+
+class InterviewRequest(BaseModel):
+    role: str
+
+class AnswerRequest(BaseModel):
+    answer: str
+
+@app.get("/")
+def home():
+    return {"message": "Welcome to AI Interview App"}
+
+@app.post("/api/question")
+def get_question(data: InterviewRequest):
+    return {"question": generate_question(data.role)}
+
+@app.post("/api/evaluate")
+def check_answer(data: AnswerRequest):
+    return {"feedback": evaluate_answer(data.answer)}
